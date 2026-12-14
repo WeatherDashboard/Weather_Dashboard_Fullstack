@@ -10,11 +10,13 @@
     "node": ">=26.14.0"
   },
   "scripts": {
-    "dev": "npm run dev -w client",
+    "dev": "concurrently --names server,client --prefix-colors blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
+    "start": "npm run start -w server",
     "lint": "npm run lint --workspaces --if-present"
   },
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "oxlint": "^1.97.0"
   }
 }
