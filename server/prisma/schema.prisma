@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TemperatureUnit {
+  celsius
+  fahrenheit
+}
+
+model LocationGroup {
+  id        Int             @id @default(autoincrement())
+  name      String          @unique @db.VarChar(40)
+  locations SavedLocation[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@map("location_groups")
+}
+
+model SavedLocation {
+  id          Int                 @id @default(autoincrement())
+  name        String              @db.VarChar(120)
+  region      String              @default("") @db.VarChar(120)
+  country     String              @default("") @db.VarChar(120)
+  countryCode String              @default("") @db.VarChar(2)
+  latitude    Float
+  longitude   Float
+  label       String?             @db.VarChar(60)
+  groupId     Int?
+  group       LocationGroup?      @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  preferences WeatherPreference[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@unique([latitude, longitude])
+  @@index([groupId, name])
+  @@index([createdAt])
+  @@map("saved_locations")
+}
+
+model WeatherPreference {
+  id                Int             @id @default(autoincrement())
+  unit              TemperatureUnit @default(celsius)
+  defaultLocationId Int?
+  defaultLocation   SavedLocation?  @relation(fields: [defaultLocationId], references: [id], onDelete: SetNull)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([defaultLocationId])
+  @@map("weather_preferences")
+}
+
+model ForecastCache {
+  id        Int             @id @default(autoincrement())
+  latitude  Float
+  longitude Float
+  unit      TemperatureUnit
+  payload   Json
+  fetchedAt DateTime
+  expiresAt DateTime
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([latitude, longitude, unit])
+  @@index([expiresAt])
+  @@map("forecast_cache")
+}
