@@ -3,6 +3,7 @@ import express from 'express'
 import { HttpError } from './lib/httpError.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { notFound } from './middleware/notFound.js'
+import { groupsRouter } from './routes/groups.js'
 import { healthRouter } from './routes/health.js'
 
 function readAllowedOrigins() {
@@ -31,6 +32,7 @@ export function createApp() {
   app.use(express.json())
 
   app.use('/api/health', healthRouter)
+  app.use('/api/groups', groupsRouter)
   app.use('/api', notFound)
 
   app.use(notFound)

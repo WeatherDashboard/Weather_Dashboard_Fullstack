@@ -11,7 +11,8 @@
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset && prisma generate && prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test": "vitest run"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "prisma": "^7.10.1",
-    "tsx": "^4.23.16"
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
   }
 }
