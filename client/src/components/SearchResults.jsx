@@ -11,13 +11,7 @@ function SearchResults({ query, loading, error, locations, onRetry }) {
   }
 
   if (error) {
-    return (
-      <ErrorState
-        title="Search is not available right now"
-        message="We could not reach the location service. Check your connection and try again."
-        onRetry={onRetry}
-      />
-    )
+    return <ErrorState title="Search is not available right now" message={error.message} onRetry={onRetry} />
   }
 
   if (locations.length === 0) {

@@ -9,7 +9,7 @@ import EmptyState from '../components/EmptyState'
 import { useFetch } from '../hooks/useFetch'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { usePreferences } from '../hooks/usePreferences'
-import { buildSearchUrl, toLocations } from '../api/openMeteo'
+import { searchPath } from '../api/weather'
 import { createWeatherPath } from '../utils/location'
 
 function HomePage() {
@@ -18,23 +18,19 @@ function HomePage() {
   const { favourites } = usePreferences()
 
   const query = (searchParams.get('q') ?? '').trim()
-  const searchUrl = query.length >= 2 ? buildSearchUrl(query) : null
-  const { data, loading, error, retry } = useFetch(searchUrl)
-  const locations = data ? toLocations(data) : []
+  const path = query.length >= 2 ? searchPath(query) : null
+  const { response, loading, error, retry } = useFetch(path)
+  const locations = response?.data ?? []
 
-  useDocumentTitle(searchUrl ? `Results for ${query}` : 'Search')
+  useDocumentTitle(path ? `Results for ${query}` : 'Search')
 
   useEffect(() => {
-    if (!data) {
-      return
-    }
-
-    const results = toLocations(data)
+    const results = response?.data ?? []
 
     if (results.length === 1) {
       navigate(createWeatherPath(results[0]), { replace: true })
     }
-  }, [data, navigate])
+  }, [response, navigate])
 
   const handleSearch = (value) => {
     setSearchParams({ q: value })
@@ -53,14 +49,8 @@ function HomePage() {
 
       <SearchForm key={query} initialQuery={query} onSearch={handleSearch} />
 
-      {searchUrl ? (
-        <SearchResults
-          query={query}
-          loading={loading}
-          error={error}
-          locations={locations}
-          onRetry={retry}
-        />
+      {path ? (
+        <SearchResults query={query} loading={loading} error={error} locations={locations} onRetry={retry} />
       ) : (
         <EmptyState
           icon={<TravelExploreIcon />}
