@@ -4,6 +4,11 @@ const dayFormatter = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
 })
 
+const clockFormatter = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 const WIND_DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 
 export function formatTemperature(value, unitSymbol) {
@@ -36,6 +41,10 @@ export function formatDay(date, index) {
 
 export function formatLocalTime(isoTime) {
   return isoTime.slice(11, 16)
+}
+
+export function formatClockTime(isoDate) {
+  return clockFormatter.format(new Date(isoDate))
 }
 
 export function formatPopulation(population) {
