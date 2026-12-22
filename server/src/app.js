@@ -6,6 +6,7 @@ import { notFound } from './middleware/notFound.js'
 import { groupsRouter } from './routes/groups.js'
 import { healthRouter } from './routes/health.js'
 import { locationsRouter } from './routes/locations.js'
+import { preferencesRouter } from './routes/preferences.js'
 
 function readAllowedOrigins() {
   return (process.env.CLIENT_ORIGIN ?? '')
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/api/health', healthRouter)
   app.use('/api/groups', groupsRouter)
   app.use('/api/locations', locationsRouter)
+  app.use('/api/preferences', preferencesRouter)
   app.use('/api', notFound)
 
   app.use(notFound)
