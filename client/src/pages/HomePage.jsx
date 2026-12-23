@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
-import { Box, Chip, Stack, Typography } from '@mui/material'
+import { Box, Button, Chip, Stack, Typography } from '@mui/material'
+import HomeIcon from '@mui/icons-material/Home'
 import StarIcon from '@mui/icons-material/Star'
 import TravelExploreIcon from '@mui/icons-material/TravelExplore'
 import SearchForm from '../components/SearchForm'
@@ -10,17 +11,21 @@ import { useFetch } from '../hooks/useFetch'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { usePreferences } from '../hooks/usePreferences'
 import { searchPath } from '../api/weather'
+import { locationsPath } from '../api/locations'
 import { createWeatherPath } from '../utils/location'
 
 function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { favourites } = usePreferences()
+  const { defaultLocation } = usePreferences()
 
   const query = (searchParams.get('q') ?? '').trim()
   const path = query.length >= 2 ? searchPath(query) : null
   const { response, loading, error, retry } = useFetch(path)
   const locations = response?.data ?? []
+
+  const favourites = useFetch(path ? null : locationsPath({ sort: 'name', pageSize: 6 }))
+  const quickLinks = favourites.response?.data ?? []
 
   useDocumentTitle(path ? `Results for ${query}` : 'Search')
 
@@ -55,9 +60,19 @@ function HomePage() {
         <EmptyState
           icon={<TravelExploreIcon />}
           title="No location selected"
-          description="Search for a place above to see its current conditions and a 7-day forecast."
+          description="Search for a place above, open your home location or pick one of your favourites."
         >
-          {favourites.map((favourite) => (
+          {defaultLocation && (
+            <Button
+              component={RouterLink}
+              to={createWeatherPath(defaultLocation)}
+              variant="contained"
+              startIcon={<HomeIcon />}
+            >
+              Open {defaultLocation.name}
+            </Button>
+          )}
+          {quickLinks.map((favourite) => (
             <Chip
               key={favourite.id}
               component={RouterLink}

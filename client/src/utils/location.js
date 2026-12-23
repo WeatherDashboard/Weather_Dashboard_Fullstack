@@ -16,15 +16,6 @@ export function createWeatherPath(location) {
   return `/weather/${location.latitude}/${location.longitude}?${params}`
 }
 
-export function isValidLocation(value) {
-  return (
-    typeof value?.id === 'string' &&
-    typeof value.name === 'string' &&
-    Number.isFinite(value.latitude) &&
-    Number.isFinite(value.longitude)
-  )
-}
-
 export function parseLocation(latitudeParam, longitudeParam, searchParams) {
   const latitude = Number(latitudeParam)
   const longitude = Number(longitudeParam)
