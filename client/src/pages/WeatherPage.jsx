@@ -18,10 +18,10 @@ import { formatCoordinates, formatRegion } from '../utils/format'
 function WeatherPage() {
   const { latitude, longitude } = useParams()
   const [searchParams] = useSearchParams()
-  const { unit } = usePreferences()
+  const { unit, preferencesLoading } = usePreferences()
 
   const location = parseLocation(latitude, longitude, searchParams)
-  const path = location ? forecastPath(location, unit) : null
+  const path = location && !preferencesLoading ? forecastPath(location, unit) : null
   const { response, loading, error, retry } = useFetch(path)
   const forecast = response?.data ?? null
 
@@ -58,7 +58,7 @@ function WeatherPage() {
         <FavouriteButton location={location} />
       </Stack>
 
-      {loading && <WeatherSkeleton />}
+      {(loading || preferencesLoading) && <WeatherSkeleton />}
 
       {error && (
         <ErrorState title="We could not load the forecast" message={error.message} onRetry={retry} />
