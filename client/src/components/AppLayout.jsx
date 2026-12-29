@@ -3,11 +3,13 @@ import { AppBar, Box, Button, Container, Link, Toolbar, Typography } from '@mui/
 import WbSunnyIcon from '@mui/icons-material/WbSunny'
 import SearchIcon from '@mui/icons-material/Search'
 import StarIcon from '@mui/icons-material/Star'
+import FolderIcon from '@mui/icons-material/Folder'
 import SettingsIcon from '@mui/icons-material/Settings'
 
 const navItems = [
   { to: '/', label: 'Search', icon: <SearchIcon /> },
   { to: '/favourites', label: 'Favourites', icon: <StarIcon /> },
+  { to: '/groups', label: 'Groups', icon: <FolderIcon /> },
   { to: '/settings', label: 'Settings', icon: <SettingsIcon /> },
 ]
 
