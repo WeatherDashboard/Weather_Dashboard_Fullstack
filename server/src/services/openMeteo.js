@@ -69,7 +69,7 @@ function numberOrNull(value) {
   return isNumber(value) ? value : null
 }
 
-export function toLocations(data) {
+function toLocations(data) {
   const results = data?.results ?? []
 
   if (!Array.isArray(results)) {
@@ -99,7 +99,7 @@ export function toLocations(data) {
   )
 }
 
-export function toForecast(data) {
+function toForecast(data) {
   const current = data?.current
   const daily = data?.daily
   const units = data?.daily_units
