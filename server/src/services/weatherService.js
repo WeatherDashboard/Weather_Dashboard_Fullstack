@@ -2,7 +2,7 @@ import { HttpError } from '../lib/httpError.js'
 import { prisma } from '../lib/prisma.js'
 import { fetchForecast } from './openMeteo.js'
 
-export const CACHE_MINUTES = 15
+const CACHE_MINUTES = 15
 
 function toResult(entry, source, isStale) {
   return {

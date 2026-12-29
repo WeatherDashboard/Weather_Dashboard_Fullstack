@@ -1,6 +1,6 @@
 const UNREACHABLE_MESSAGE = 'The server is not reachable. Check that the API is running.'
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, message) {
     super(message)
     this.name = 'ApiError'

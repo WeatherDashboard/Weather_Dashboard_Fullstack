@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import cors from 'cors'
 import express from 'express'
 import { HttpError } from './lib/httpError.js'
@@ -8,6 +10,8 @@ import { healthRouter } from './routes/health.js'
 import { locationsRouter } from './routes/locations.js'
 import { preferencesRouter } from './routes/preferences.js'
 import { weatherRouter } from './routes/weather.js'
+
+const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url))
 
 function readAllowedOrigins() {
   return (process.env.CLIENT_ORIGIN ?? '')
@@ -40,6 +44,13 @@ export function createApp() {
   app.use('/api/preferences', preferencesRouter)
   app.use('/api/weather', weatherRouter)
   app.use('/api', notFound)
+
+  if (existsSync(clientDist)) {
+    app.use(express.static(clientDist))
+    app.get('/{*splat}', (req, res) => {
+      res.sendFile('index.html', { root: clientDist })
+    })
+  }
 
   app.use(notFound)
   app.use(errorHandler)
