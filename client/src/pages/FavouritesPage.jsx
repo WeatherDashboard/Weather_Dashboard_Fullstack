@@ -118,9 +118,11 @@ function FavouritesPage() {
         <Typography variant="h1" sx={{ mb: 1 }}>
           Favourite locations
         </Typography>
-        <Typography role="status" sx={{ color: 'text.secondary' }}>
-          {loading ? 'Loading favourites…' : `${total} ${total === 1 ? 'location' : 'locations'}${hasFilters ? ' match your filters' : ' saved'}`}
-        </Typography>
+        {!error && (
+          <Typography role="status" sx={{ color: 'text.secondary' }}>
+            {loading ? 'Loading favourites…' : `${total} ${total === 1 ? 'location' : 'locations'}${hasFilters ? ' match your filters' : ' saved'}`}
+          </Typography>
+        )}
       </Box>
 
       <FavouritesFilters key={search} search={search} group={group} sort={sort} groups={groups} onChange={updateFilters} />
