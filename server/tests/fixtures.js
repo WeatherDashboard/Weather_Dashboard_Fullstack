@@ -32,6 +32,13 @@ export const forecastResponse = {
     precipitation_probability_max: [10, null],
     wind_speed_10m_max: [14.4, 21.6],
   },
+  hourly: {
+    time: ['2026-12-13T10:00', '2026-12-13T11:00', '2026-12-14T00:00', '2026-12-14T01:00'],
+    temperature_2m: [3.4, 4.1, 1.2, 0.8],
+    weather_code: [3, 3, 61, 61],
+    precipitation_probability: [5, 10, 80, null],
+    is_day: [1, 1, 0, 0],
+  },
 }
 
 export function jsonResponse(data, status = 200) {

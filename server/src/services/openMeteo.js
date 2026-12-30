@@ -25,6 +25,8 @@ const DAILY_FIELDS = [
   'wind_speed_10m_max',
 ]
 
+const HOURLY_FIELDS = ['temperature_2m', 'weather_code', 'precipitation_probability', 'is_day']
+
 function invalidData() {
   return new HttpError(502, 'The weather service returned data we could not read')
 }
@@ -104,6 +106,8 @@ function toForecast(data) {
   const daily = data?.daily
   const units = data?.daily_units
   const days = daily?.time
+  const hourly = data?.hourly
+  const hourTimes = hourly?.time
 
   const isValid =
     typeof current?.time === 'string' &&
@@ -111,11 +115,22 @@ function toForecast(data) {
     Array.isArray(days) &&
     days.length > 0 &&
     DAILY_FIELDS.every((field) => isSeries(daily[field], days.length)) &&
-    typeof units?.temperature_2m_max === 'string'
+    typeof units?.temperature_2m_max === 'string' &&
+    Array.isArray(hourTimes) &&
+    hourTimes.length > 0 &&
+    HOURLY_FIELDS.every((field) => isSeries(hourly[field], hourTimes.length))
 
   if (!isValid) {
     throw invalidData()
   }
+
+  const hours = hourTimes.map((time, index) => ({
+    time,
+    temperature: numberOrNull(hourly.temperature_2m[index]),
+    weatherCode: hourly.weather_code[index],
+    precipitationProbability: numberOrNull(hourly.precipitation_probability[index]),
+    isDay: hourly.is_day[index] === 1,
+  }))
 
   return {
     units: {
@@ -142,6 +157,7 @@ function toForecast(data) {
       precipitationSum: numberOrNull(daily.precipitation_sum[index]),
       precipitationProbability: numberOrNull(daily.precipitation_probability_max[index]),
       windSpeedMax: numberOrNull(daily.wind_speed_10m_max[index]),
+      hours: hours.filter((hour) => hour.time.startsWith(date)),
     })),
   }
 }
@@ -159,6 +175,7 @@ export async function fetchForecast({ latitude, longitude, unit }) {
     longitude: String(longitude),
     current: CURRENT_FIELDS.join(','),
     daily: DAILY_FIELDS.join(','),
+    hourly: HOURLY_FIELDS.join(','),
     timezone: 'auto',
     forecast_days: '7',
     temperature_unit: unit,

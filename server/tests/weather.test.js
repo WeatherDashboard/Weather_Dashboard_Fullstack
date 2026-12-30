@@ -61,6 +61,15 @@ describe('Open-Meteo adapter', () => {
     expect(forecast.current).toMatchObject({ temperature: 3.4, weatherCode: 3, isDay: true })
     expect(forecast.daily[1]).toMatchObject({ date: '2026-12-14', precipitationProbability: null })
     expect(forecast.units.temperature).toBe('°C')
+    expect(forecast.daily[0].hours).toHaveLength(2)
+    expect(forecast.daily[0].hours[1]).toEqual({
+      time: '2026-12-13T11:00',
+      temperature: 4.1,
+      weatherCode: 3,
+      precipitationProbability: 10,
+      isDay: true,
+    })
+    expect(forecast.daily[1].hours[1]).toMatchObject({ isDay: false, precipitationProbability: null })
   })
 
   test('maps provider failures to clear errors', async () => {
@@ -69,11 +78,13 @@ describe('Open-Meteo adapter', () => {
       jsonResponse({ error: true }, 429),
       new DOMException('The operation timed out.', 'TimeoutError'),
       jsonResponse({ current: {} }),
+      jsonResponse({ ...forecastResponse, hourly: undefined }),
     )
 
     await expect(fetchForecast(sibiu)).rejects.toMatchObject({ status: 502 })
     await expect(fetchForecast(sibiu)).rejects.toMatchObject({ status: 503 })
     await expect(fetchForecast(sibiu)).rejects.toMatchObject({ status: 504 })
+    await expect(fetchForecast(sibiu)).rejects.toMatchObject({ status: 502 })
     await expect(fetchForecast(sibiu)).rejects.toMatchObject({ status: 502 })
   })
 })
