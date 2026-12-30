@@ -177,3 +177,8 @@ To be completed in Stage 13.
 ## 11. Changes during development
 
 Decisions that differ from this plan are appended below, oldest first.
+
+### 2026-12-30 — After Stage 12: hourly forecast
+- **Planned:** current conditions and a 7-day daily forecast (sections 1 and 5).
+- **Changed to:** the forecast also asks Open-Meteo for hourly temperature, weather code, rain probability and day or night. Each day in `daily` carries its `hours`, and selecting a day card shows its hours below the 7-day forecast. Today is selected first and starts from the current hour.
+- **Reason:** hourly temperatures were requested after the main journey was finished. The data comes from the same Open-Meteo request and is cached in the same `payload` column, so no migration or new dependency was needed.
