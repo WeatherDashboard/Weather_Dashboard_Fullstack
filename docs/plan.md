@@ -172,7 +172,35 @@ Success responses use `{ data }`, or `{ data, page, pageSize, total }` for pagin
 
 ## 10. Completion evidence
 
-To be completed in Stage 13.
+### Delivered against the plan
+| Plan item | Status |
+|---|---|
+| Search with duplicate names resolved by region and country | Done |
+| Current conditions and 7-day forecast in the saved unit | Done |
+| Favourites with labels, groups, search, filter, sorting and pagination | Done |
+| Location groups with create, rename and delete with move (transaction) | Done |
+| Unit and home location stored in PostgreSQL | Done |
+| Forecast cache (15 minutes) with stale labelling | Done |
+| Loading, empty, success, validation, conflict, not-found and server-error states | Done |
+| Production build served by Express | Done |
+| Hourly forecast for each day (added during development, section 11) | Done |
+
+### Tests
+- `npm test`: 21 tests passed in 5 files (groups, locations, preferences, middleware, Open-Meteo adapter and forecast cache).
+- Runs are repeatable: the test database is created and migrated automatically and every table is emptied before each test.
+
+### Checks on the production build (2026-12-30, Chrome)
+- Database unavailable, server stopped, provider unavailable without cache: the interface shows a clear message with Retry. Provider unavailable with an expired cache row: the saved forecast is shown with a stale warning.
+- Keyboard only: every link, filter, list action and page button on Favourites is reachable with Tab, Escape closes the dialogs and focus returns to the button that opened them, and Enter on a day card changes the hourly forecast.
+- Lighthouse 13.9 accessibility: Home 100, Forecast 100, Favourites 100, Groups 100, Settings 100.
+- No horizontal page scrolling at 375 px and one `h1` on every route.
+- No console errors or warnings while opening every page.
+
+### Screenshots
+See `docs/screenshots/` and the README.
+
+### Known limitations
+Single-user and local by design; forecasts depend on Open-Meteo, with cached data marked as stale when it is unavailable; coordinates are rounded to 4 decimals; the client has no automated tests; `npm audit` advisories in Prisma CLI dependencies are not fixed with `--force` because that would change the major version of Prisma.
 
 ## 11. Changes during development
 
@@ -182,3 +210,48 @@ Decisions that differ from this plan are appended below, oldest first.
 - **Planned:** current conditions and a 7-day daily forecast (sections 1 and 5).
 - **Changed to:** the forecast also asks Open-Meteo for hourly temperature, weather code, rain probability and day or night. Each day in `daily` carries its `hours`, and selecting a day card shows its hours below the 7-day forecast. Today is selected first and starts from the current hour.
 - **Reason:** hourly temperatures were requested after the main journey was finished. The data comes from the same Open-Meteo request and is cached in the same `payload` column, so no migration or new dependency was needed.
+
+### 2026-12-30 — Stage 13: placeholder database password
+- **Planned:** PostgreSQL 19 in Docker Compose (section 2), first set up with a fixed local password in `compose.yaml`.
+- **Changed to:** `compose.yaml` reads `POSTGRES_PASSWORD` from the environment and falls back to the placeholder used in the `.env.example` files.
+- **Reason:** no chosen password stays in the repository, and a fresh clone still starts without editing any file.
+
+### 2026-12-30 — Stage 13: wireframes
+- **Planned:** section 8 described the interface in words, without wireframes.
+- **Changed to:** the layouts of the main screens are recorded below. They were drawn after implementation and show the delivered interface.
+- **Reason:** the wireframes were missing from the original proposal.
+
+```
+Search  /                               Forecast  /weather/:latitude/:longitude
++----------------------------------+    +----------------------------------+
+| Weather Dashboard   [navigation] |    | Weather Dashboard   [navigation] |
++----------------------------------+    +----------------------------------+
+| h1 Search the weather            |    | h1 Place name      [Favourite]   |
+| [ City or place        ][Search] |    | [ Stale data warning, if any   ] |
+|                                  |    | +------------------------------+ |
+|  Results: list of places with    |    | | Now: icon, temp | 4 metrics  | |
+|  region, country and code        |    | +------------------------------+ |
+|  or, before a search:            |    | h2 7-day forecast                |
+|  [Open home] (fav) (fav) (fav)   |    | [Today][Day 2][Day 3] ... [Day 7]|
+|                                  |    | h2 Hourly forecast · chosen day  |
+|                                  |    | [Now][14:00][15:00][16:00] ... > |
++----------------------------------+    +----------------------------------+
+
+Favourites  /favourites                 Groups  /groups
++----------------------------------+    +----------------------------------+
+| Weather Dashboard   [navigation] |    | Weather Dashboard   [navigation] |
++----------------------------------+    +----------------------------------+
+| h1 Favourite locations           |    | h1 Location groups  [New group]  |
+| n locations saved                |    | +------------------------------+ |
+| [Search][Group v][Sort v][Search]|    | | Home    2 locations  [E][D]  | |
+| +------------------------------+ |    | | Trips   2 locations  [E][D]  | |
+| | Name · label (group)[H][E][D]| |    | +------------------------------+ |
+| | Name         (group)[H][E][D]| |    |                                  |
+| +------------------------------+ |    | Dialogs: create, rename, delete  |
+|            < 1 2 >               |    | with "Move locations to"         |
++----------------------------------+    +----------------------------------+
+
+[H] set as home   [E] edit or rename   [D] delete
+```
+
+- **Phone (375 px):** the navigation shows icons only, forms and metric tiles stack, and the day and hour rows scroll sideways inside their own area.
