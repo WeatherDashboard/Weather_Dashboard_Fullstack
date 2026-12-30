@@ -69,7 +69,7 @@ function WeatherPage() {
       {forecast && (
         <>
           <CurrentWeatherCard current={forecast.current} units={forecast.units} />
-          <ForecastList days={forecast.daily} units={forecast.units} />
+          <ForecastList days={forecast.daily} units={forecast.units} currentTime={forecast.current.time} />
         </>
       )}
     </Stack>
